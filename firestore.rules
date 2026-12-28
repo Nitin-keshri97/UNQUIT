@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function me(){return request.auth.uid;}
+  function signed(){return request.auth != null;}
+  function team(c){return /databases/$(database)/documents/squads/$(c);}
+  function user(){return /databases/$(database)/documents/users/$(me());}
+  function lock(d){return /databases/$(database)/documents/users/$(me())/rewards/$(d);}
+  function linked(c){return getAfter(user()).data.code==c;}
+  match /users/{id}{
+   allow get: if signed() && id==me();
+   allow create: if signed() && id==me() && request.resource.data.keys().hasOnly(['code']) && request.resource.data.code.matches('[A-F0-9]{12}') && id in getAfter(team(request.resource.data.code)).data.members;
+   allow delete: if signed() && id==me() && !(id in getAfter(team(resource.data.code)).data.members);
+   match /rewards/{d}{
+    allow get: if signed() && id==me();
+    allow create: if signed() && id==me() && request.resource.data.keys().hasOnly(['code']) && linked(request.resource.data.code) && existsAfter(/databases/$(database)/documents/squads/$(request.resource.data.code)/events/$(id+'_'+d));
+   }
+  }
+  match /squads/{c}{
+   function valid(){
+    let m=request.resource.data.members[me()];
+    return linked(c) && m.keys().hasOnly(['name','reaction']) && m.name is string && m.name.size()>0 && m.name.size()<=22 && m.reaction in ['','Keep going!','Proud of us!','We can do it!'];
+   }
+   allow get: if signed() && me() in resource.data.members;
+   allow create: if signed() && request.resource.data.keys().hasOnly(['members']) && request.resource.data.members.keys().hasOnly([me()]) && valid();
+   allow update: if signed() && request.resource.data.keys().hasOnly(['members']) && request.resource.data.members.size()<=5 && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([me()]) && ((me() in request.resource.data.members && valid()) || (me() in resource.data.members && !(me() in request.resource.data.members) && !existsAfter(user())));
+   match /events/{event}{
+    function member(){return signed() && me() in get(team(c)).data.members;}
+    function validEvent(){
+     let d=request.resource.data.date;
+     let date=timestamp.date(int(d[0:4]),int(d[5:7]),int(d[8:10]));
+     return d.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && date <= request.time+duration.value(14,'h') && date > request.time-duration.value(36,'h') && event==me()+'_'+d && !exists(lock(d)) && getAfter(lock(d)).data.code==c;
+    }
+    allow read: if member();
+    allow create: if member() && request.resource.data.keys().hasOnly(['uid','date']) && request.resource.data.uid==me() && validEvent();
+   }
+  }
+ }
+}

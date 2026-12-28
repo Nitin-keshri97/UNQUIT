@@ -1,0 +1,11 @@
+.env*
+.git/
+.firebase/
+qa-output/
+dist/
+node_modules/
+output/
+*.log
+*.zip
+*.md
+*-test.cjs
