@@ -1,31 +1,31 @@
-# UNQUIT demo | 3 minutes maximum
+# UNQUIT Companion | Three-minute demo
 
-**Before recording.** Prepare a fresh browser and a second isolated session with a real test squad. Have genuine before-and-after logs ready. Capture actual exercise and the shared reward update in advance. Label time cuts and any sample data. Keep keys, invite codes, notifications and personal information out of frame. Aim to finish at 2:55.
+Record a phone-width browser and keep the Demo banner visible. Use the actual clicked screens, trim waiting time and label any cuts. The seeded history is fictional. Do not display environment variables, microphone permissions, real names or squad codes.
 
-### 0:00–0:20 | The problem
+### 0:00–0:20 | A reason to return
 
-Show the splash screen. “A beginner can move every day for a week and still see no change in the mirror. How do they know the effort counts? UNQUIT makes early progress visible through what they actually do.”
+“Fitness apps are designed for the days you feel motivated. UNQUIT is designed for the days you don’t. A transformation reel can compress months into seconds. What can a beginner see today?” Choose **Explore demo**. “This is Alex, a fictional beginner. The saved history is sample data.”
 
-### 0:20–0:40 | Personalization
+### 0:20–0:55 | Talk instead of filling forms
 
-Enter a display name, choose a goal and show the location, time, activity and obstacle selections. “I can start at home with five minutes. No email, installation or public profile is required.”
+Open **UNQUIT Companion**. Tap the Hinglish example and Send. “Alex trained outside the library. Here’s a bench press, curls and treadmill work in one message. These are proposed entries.” Show the provider label, sets, reps and missing curl reps. Correct any extraction errors. Keep Bench press at 30 kg, three sets of ten. Tap **Confirm workout**. “Only confirmation saves this. It counts as activity without granting extra XP.”
 
-### 0:40–1:10 | A guided mission
+### 0:55–1:20 | Remember what matters
 
-Switch energy to Low and open the mission. Show instructions, pause, resume and a real set. “The app chooses from a reviewed catalog. The timer records active time, and I can enter my own reps. I can also rest.” Cut to the saved workout and show the effort rating.
+Refresh and open **Diary**. Show the saved entry. Go back, choose the starter about seeing no change and send. “The Companion can look up matching sessions and respond to a barrier. It can ask to remember that barrier. I choose whether to keep it.” Confirm the proposed fact, then show Memory. Point out editing, removal and the local mode switch.
 
-### 1:10–1:40 | Invisible Progress
+### 1:20–1:50 | Show the comparison
 
-Open Today → Invisible Progress → Records, then World. “Here are my recorded sets and active days. The island grows with participation. Completing five minutes earns the same daily contribution as a longer plan.” Show the real XP change. If showing a sample milestone, say “This is the labeled sample history.”
+Open **Time Machine**. Select All time and Bench press. “For the same recorded sets and reps, Alex went from 20 to 30 kg. This is recorded load. It does not establish muscle growth. The numbers come from saved entries, never from the language model.” Switch to seven days to show why the comparison needs a baseline.
 
-### 1:40–2:10 | Cooperation
+### 1:50–2:20 | Decide together
 
-Use two real sessions side by side. Show the invite opening, join, a preset cheer and the other browser updating. Cut to the first eligible completion recorded after joining. “One mission adds 100 shared XP. Another workout today cannot add more. Members see contributions and encouragement, while the workout stays private.” If live access fails, use a labeled recording of the real sync or explain the limitation. Never pass off demo members as connected users.
+Return to the conversation. Show the actual proposal and accept it, or use Challenge my past self for a gentle option. Show the resulting Today card and guided instructions. “Groq classifies the message and suggests an allowed next step. Local code chooses the exercises. I can say no, rest or mark a suggestion helpful.” Clearly identify local guidance if the provider is unavailable.
 
-### 2:10–2:40 | Coming back and coaching
+### 2:20–2:45 | See effort accumulate
 
-“Now I’m switching to sample history to show a missed day.” Show Comeback Reset and retained XP. Exit demo. In the real profile, select “I don’t have time.” “Groq selects a permitted response and next action. The exercise plan stays local.” Show the actual label and follow the returned action. If local rules appear, explain the fallback.
+Show a labeled cut to a completed guided mission, then World. “A completed five-minute plan earns the same 100 daily XP as a longer one. Diary entries cannot farm points. Alex’s sample squad shares this island. A missed day keeps it intact.” Do not present fictional members as a live session.
 
-### 2:40–3:00 | Close
+### 2:45–2:55 | Close
 
-“UNQUIT gives people a reason to return before they see physical changes. React handles the experience, Firestore connects squads, and local rules keep missions available offline. Next I’d test whether seeing a small recorded win helps beginners come back.”
+“Every workout remembered. Every struggle understood. Every comeback celebrated. Next I’d test whether showing a small, personal win helps beginners return after a gap.”

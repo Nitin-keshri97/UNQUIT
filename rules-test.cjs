@@ -42,6 +42,23 @@ const clients = Array.from({ length: 7 }, (_, i) => {
 const denied = (p) => assert.rejects(p, (e) => e.code === "permission-denied");
 async function run() {
   const [a, b, c, d, e, f, guest] = clients;
+  const own = doc(a.self, "private", "journey"),
+    foreign = doc(b.db, "users", a.uid, "private", "journey");
+  const payload = {
+    owner: a.uid,
+    version: 1,
+    payload: JSON.stringify({ history: [], memory: { turns: [] } }),
+  };
+  await setDoc(own, payload);
+  assert.deepEqual((await getDoc(own)).data(), payload);
+  await denied(getDoc(foreign));
+  await denied(setDoc(foreign, payload));
+  await denied(setDoc(own, { ...payload, xp: 100 }));
+  await denied(setDoc(own, { ...payload, owner: b.uid }));
+  await denied(getDoc(doc(guest.db, "users", a.uid, "private", "journey")));
+  console.log(
+    "Owner-only private workout, memory and conversation snapshot checks passed",
+  );
   await a.join(true);
   await denied(getDoc(b.team));
   await denied(getDoc(guest.team));

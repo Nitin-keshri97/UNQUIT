@@ -30,7 +30,9 @@ export function CheckIn({
         minutes,
         obstacle,
         likes,
-        recent: data.history.slice(-7).map((s) => s.effort),
+        recent: data.history
+          .slice(-7)
+          .flatMap((s) => (s.effort ? [s.effort] : [])),
       },
       body = JSON.stringify(x);
     wait(true);

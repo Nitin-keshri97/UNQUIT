@@ -55,6 +55,8 @@ import { Art, Workout, Bar } from "./Workout";
 import { Progress, Stats, Week, time } from "./Progress";
 import { useSquad } from "./social";
 import { Island, World, Community } from "./Community";
+import { Companion } from "./CompanionView";
+import { remember, checkIn, revise } from "./companion";
 import { CheckIn } from "./CheckIn";
 const links = ["Today", "Move", "World", "Squad", "You"];
 const paths = ["/", "/move", "/world", "/squad", "/you"];
@@ -87,6 +89,10 @@ function Main({ demo, mode }: { demo: boolean; mode: (v: boolean) => void }) {
         return load(null);
       }
     });
+  const [backup, status] = useState("Local storage only");
+  const [owner] = useState(
+    () => data.owner || (demo ? "demo" : crypto.randomUUID()),
+  );
   const [energy, feel] = useState("Medium"),
     [adjust, change] = useState(""),
     [plan, start] = useState<Mission>(),
@@ -96,6 +102,58 @@ function Main({ demo, mode }: { demo: boolean; mode: (v: boolean) => void }) {
     summary = stats(h);
   const social = useSquad(demo, p?.name || "", h),
     team = social.squad;
+  const client = social.client;
+  useEffect(() => {
+    if (demo || !client) return;
+    let alive = true;
+    const sync = async () => {
+      const remove = localStorage.getItem("unquit.erase") === client!.uid;
+      if (!remove && !data.backup) {
+        status("Local storage only");
+        return;
+      }
+      if (!remove && data.backup !== client!.uid) {
+        status("Identity changed. Private backup paused.");
+        return;
+      }
+      if (!navigator.onLine) {
+        status("Offline · changes queued on this device");
+        return;
+      }
+      const payload = JSON.stringify(data);
+      if (!remove && payload.length > 200000) {
+        status("Backup full · latest changes are local only");
+        return;
+      }
+      status("Updating private copy…");
+      try {
+        await client!.privateCopy(remove ? null : payload);
+        if (remove) localStorage.removeItem("unquit.erase");
+        if (alive)
+          status(remove ? "Private copy removed" : "Private copy updated");
+      } catch {
+        if (alive)
+          status(
+            "Private sync unavailable · check Firebase rules. Local changes retained.",
+          );
+      }
+    };
+    sync();
+    window.addEventListener("online", sync);
+    return () => {
+      alive = false;
+      window.removeEventListener("online", sync);
+    };
+  }, [client, data, demo]);
+  const mem = remember(data);
+  const active = mem.turns.find(
+    (t) =>
+      t.id === mem.active &&
+      t.date === date &&
+      !t.completed &&
+      t.decision === "accepted",
+  );
+  const prompt = checkIn(data, date);
   const xp = team ? team.events.length * 100 : summary.xp,
     { stage, next, percent } = world(xp);
   const returning = comeback(data, date),
@@ -122,6 +180,9 @@ function Main({ demo, mode }: { demo: boolean; mode: (v: boolean) => void }) {
   }, [path, plan, result]);
   function commit(d: Data) {
     try {
+      d = { ...d, owner };
+      if (!demo && data.backup && !d.backup)
+        localStorage.setItem("unquit.erase", data.backup);
       localStorage.setItem(key, JSON.stringify(d));
       set(d);
       warn("");
@@ -138,6 +199,8 @@ function Main({ demo, mode }: { demo: boolean; mode: (v: boolean) => void }) {
       )
     ) {
       if (!demo) for (const s of h) localStorage.removeItem("team-" + s.id);
+      if (!demo && data.backup)
+        localStorage.setItem("unquit.erase", data.backup);
       localStorage.removeItem(key);
       location.replace("/");
     }
@@ -156,7 +219,20 @@ function Main({ demo, mode }: { demo: boolean; mode: (v: boolean) => void }) {
     nav("/");
   }
   function save(s: Omit<Session, "xp" | "returned">) {
-    const d = complete(data, s);
+    const now = new Date().toISOString();
+    let d = complete(data, {
+      ...s,
+      userId: owner,
+      created: now,
+      updated: now,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    });
+    if (
+      active &&
+      plan?.intervention === active.id &&
+      s.plannedSets === s.activities.length
+    )
+      d = revise(d, active.id, { completed: s.id });
     if (d === data) return;
     setDate(s.date);
     if (team && !demo && d.history.at(-1)?.xp) {
@@ -243,6 +319,15 @@ function Main({ demo, mode }: { demo: boolean; mode: (v: boolean) => void }) {
               </p>
             </div>
           </article>
+          <button
+            className="secondary"
+            onClick={() => {
+              show(undefined);
+              nav("/companion");
+            }}
+          >
+            <Sparkles className="lime" /> How did that feel?
+          </button>
           <button className="cta mt-auto" onClick={() => show(undefined)}>
             Continue
           </button>
@@ -254,11 +339,37 @@ function Main({ demo, mode }: { demo: boolean; mode: (v: boolean) => void }) {
         h,
         energy,
         i,
-        i === -1 ? adjust : "",
+        i === -1 ? adjust || (active?.action ?? "") : "",
         returning && i === -1,
         date,
       );
     const today = make();
+    if (active && ["gentle", "short", "mix"].includes(active.action ?? ""))
+      today.intervention = active.id;
+    if (path === "/companion")
+      return (
+        <Companion
+          data={{ ...data, owner }}
+          date={date}
+          commit={commit}
+          demo={demo}
+          uid={client?.uid}
+          backup={backup}
+          apply={(a) => {
+            if (a === "squad" || a === "progress") {
+              nav("/" + a);
+              return;
+            }
+            if (a === "rest") {
+              change("");
+              nav("/");
+              return;
+            }
+            change(a);
+            nav("/");
+          }}
+        />
+      );
     if (path === "/move")
       return (
         <>
@@ -398,6 +509,12 @@ function Main({ demo, mode }: { demo: boolean; mode: (v: boolean) => void }) {
             Local reset keeps your anonymous account and shared events.
           </article>
           <article>
+            Companion saves conversations locally. When enabled, it sends the
+            current text, selected memories and recent activity to Groq.
+            Optional private backup uses your anonymous Firebase ID. Voice input
+            may use a browser speech service.
+          </article>
+          <article>
             AI check-ins send selected concerns, goals, preferences and recent
             effort ratings to the server for Groq guidance. Workout history and
             reps stay on your device.
@@ -437,6 +554,11 @@ function Main({ demo, mode }: { demo: boolean; mode: (v: boolean) => void }) {
       return (
         <>
           <Progress
+            companion={(name) =>
+              nav("/companion", {
+                state: name ? { challenge: name } : undefined,
+              })
+            }
             key={path}
             date={date}
             history={h}
@@ -470,6 +592,28 @@ function Main({ demo, mode }: { demo: boolean; mode: (v: boolean) => void }) {
           </button>
         </header>
         <Week days={summary.days} date={date} />
+        <div className="companion-entry">
+          <button onClick={() => nav("/companion")}>
+            <span className="orb">
+              <Sparkles />
+            </span>
+            <div>
+              <b>UNQUIT Companion</b>
+              <small>{prompt || "Talk, log a workout or revisit a win"}</small>
+            </div>
+            {!prompt && <ChevronRight />}
+          </button>
+          {prompt && (
+            <button
+              aria-label="Dismiss check-in"
+              onClick={() =>
+                commit({ ...data, memory: { ...mem, dismissed: date } })
+              }
+            >
+              <span aria-hidden>×</span>
+            </button>
+          )}
+        </div>
         <article className="mission">
           <div className="row">
             <h3>Today’s Mission</h3>
@@ -486,13 +630,16 @@ function Main({ demo, mode }: { demo: boolean; mode: (v: boolean) => void }) {
                   : returning
                     ? summary.xp +
                       " XP saved. Ease back with five gentle minutes."
-                    : done
-                      ? h.some((s) => s.date === date && s.xp)
-                        ? "Daily XP earned. Extra sessions are optional."
-                        : "Activity logged. Take a break whenever you need it."
-                      : adjust
-                        ? "Your check-in updated this plan."
-                        : "A simple, effective workout to keep you active and strong."}
+                    : active &&
+                        ["short", "gentle", "mix"].includes(active.action ?? "")
+                      ? "Your Companion plan is ready. Work at a comfortable pace."
+                      : done
+                        ? h.some((s) => s.date === date && s.xp)
+                          ? "Daily XP earned. Extra sessions are optional."
+                          : "Activity logged. Take a break whenever you need it."
+                        : adjust
+                          ? "Your check-in updated this plan."
+                          : "A simple, effective workout to keep you active and strong."}
               </p>
             </div>
             <Art n={8} />
@@ -600,7 +747,8 @@ function Main({ demo, mode }: { demo: boolean; mode: (v: boolean) => void }) {
                 to={paths[i]}
                 className={({ isActive }) =>
                   isActive ||
-                  (i === 0 && ["/progress", "/coach"].includes(path)) ||
+                  (i === 0 &&
+                    ["/progress", "/coach", "/companion"].includes(path)) ||
                   (i === 4 &&
                     ["/records", "/history", "/returns", "/privacy"].includes(
                       path,

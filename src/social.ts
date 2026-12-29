@@ -110,6 +110,7 @@ export function useSquad(demo: boolean, name: string, history: Session[]) {
     : team;
   return {
     squad,
+    client,
     error,
     ready: !!client && !pending,
     pending,

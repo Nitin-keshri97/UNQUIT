@@ -1,21 +1,21 @@
-# AI usage in UNQUIT
+# AI usage | UNQUIT Companion
 
-## Development
+## What was used
 
-OpenAI Codex helped implement and review the React application, write tests, compare browser screenshots with the supplied UI reference, diagnose failures and prepare release materials. OpenAI image generation produced the hiker landscape, exercise illustrations and four island stages. The interface uses functional components and local assets.
+OpenAI Codex supported implementation, debugging, test generation, screenshot inspection and release writing. OpenAI image generation produced the original project’s landscape, exercise and island sheets. The supplied mockup and SKG constraints guided the interface. No synthetic body transformation or fictional user research was used.
 
-The main development requests were to preserve the SKG visual system, make small recorded improvements visible, adapt a short mission without prescribing extreme exercise, keep sample data separate, and test failure cases before release. The final provider request specified Groq and a verified model.
+The brief asked for a conversational diary in English, Hindi and Hinglish, evidence-based feedback after setbacks, equal daily rewards, private memory and an isolated demo. Engineering choices included keeping the guided catalog closed, separating custom logs from XP, comparing compatible protocols and requiring confirmation for all suggested changes. Review caught a Windows module-name collision and a rest-action persistence issue. The one-page note distinguishes design hypotheses from demonstrated behavior.
 
-The project brief supplied the product direction, approved mockup, reward policy and safety boundaries. During review, screenshots exposed workout header cropping, artwork bleed and navigation overlap. The implementation adjusted layout and art crops. Browser checks also exposed invitation handling issues. Firestore emulator tests caught a rules compilation error. These were implementation and QA decisions, not findings from user research.
+## Runtime flow
 
-## Runtime
+1. Observe the submitted text. Local symptom and unsafe-request checks take priority. No microphone audio is stored by the app.
+2. Retrieve profile fields, a deterministic comparison, a compact activity summary, recent activity, at most four confirmed facts, two recent message excerpts and three related decisions. Do not submit an entire chat. The server sees the current message and bounded context, which can include personal text.
+3. The server uses Groq chat completions with `openai/gpt-oss-20b`. The prompt asks for intent, ordered verbatim activity spans, a tentative barrier, a permitted action and a tone. It treats user input as untrusted. The model cannot invoke a database or perform arbitrary operations.
+4. Validate JSON on both sides. Only literal source spans pass. Local parsers read units and numbers, while local templates compose supportive replies around measured facts. No model-supplied progress counts are used.
+5. Show an editable proposal. Confirmation saves a diary entry or applies an adjustment. Remembering a proposed barrier requires a separate click. Record decisions, completion links and voluntary feedback to guide later suggestions.
 
-The browser sends a structured check-in to `/api/coach`. Inputs are a selected concern, goal, preferences, available time, obstacle and up to seven recent effort ratings. Names, raw reps and squad details stay out of the request.
-
-The Vercel function calls Groq's OpenAI-compatible chat completions endpoint with `openai/gpt-oss-20b`. A live request returned HTTP 200 and a validated response during development. The server holds `GROQ_API_KEY`. Only an approved message index and an allowed action can reach the interface. Zod rejects unexpected fields, including exercise IDs. The local engine chooses actual exercises.
-
-For example, a time constraint can offer a five-minute plan. After a hard effort, a difficulty check-in offers rest. Symptom concerns stay local. The app labels local guidance when offline, in demo mode, or when the provider times out, rate-limits or returns invalid output.
+The older structured quick check-in remains available and uses the same endpoint with an approved message index and action. Groq credentials stay on the server. Requests are limited per warm instance, bounded, timed out and deduplicated in flight. Manual entry, retrieval, charts and local guidance need no model. Provider failures switch to labeled local processing.
 
 ## Limits
 
-The model selects from a small set of choices. It cannot observe form, diagnose conditions or verify a workout. Automated tests establish behavior for tested inputs. No retention study, user interviews or clinical validation are claimed.
+Structured outputs reduce the range of possible responses. They cannot guarantee accurate segmentation, slang, dates, units or symptom detection. Check every draft, especially mixed-language speech. Browser speech recognition may use a remote service. Users can disable Groq for Companion, clear chat memory, delete entries and opt in to a private snapshot. The app cannot diagnose, assess form, validate attendance or predict dropout. No claim of retention improvement is made.

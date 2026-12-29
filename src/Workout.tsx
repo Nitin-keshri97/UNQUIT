@@ -141,8 +141,8 @@ export function Workout({
           <>
             <p>
               {logs.length} of {plan.steps.length} sets completed •{" "}
-              {Math.round(logs.reduce((n, l) => n + l.seconds, 0))} seconds
-              timed.{" "}
+              {Math.round(logs.reduce((n, l) => n + (l.seconds ?? 0), 0))}{" "}
+              seconds timed.{" "}
               {logs.length < plan.steps.length &&
                 "Partial sessions count toward active days without earning XP."}
             </p>

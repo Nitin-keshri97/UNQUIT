@@ -225,6 +225,28 @@ export function Community({
           </div>
         ))}
       </article>
+      {!demo && (
+        <button
+          className="secondary"
+          onClick={async () => {
+            const text =
+              "Anyone up for a short UNQUIT session together? " + url;
+            try {
+              if (navigator.share) await navigator.share({ text });
+              else {
+                await navigator.clipboard.writeText(text);
+                show(
+                  "Invitation copied. Send it to a teammate of your choice.",
+                );
+              }
+            } catch (e) {
+              if ((e as Error).name !== "AbortError") show(text);
+            }
+          }}
+        >
+          Invite a teammate to move together
+        </button>
+      )}
       <h3>Cheer on your squad</h3>
       <div className="tabs">
         {reactions.map((r) => (

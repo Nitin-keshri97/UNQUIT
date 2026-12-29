@@ -2,6 +2,8 @@ import { initializeApp } from "firebase/app";
 import { getAuth, signInAnonymously } from "firebase/auth";
 import {
   collection,
+  setDoc,
+  deleteDoc,
   doc,
   getFirestore,
   onSnapshot,
@@ -75,6 +77,13 @@ export async function connect(
     },
   );
   return {
+    uid,
+    async privateCopy(payload: string | null) {
+      if (auth.currentUser?.uid !== uid) throw Error("Identity changed");
+      const ref = doc(db, "users", uid, "private", "journey");
+      if (payload === null) return deleteDoc(ref);
+      return setDoc(ref, { owner: uid, version: 1, payload });
+    },
     close: () => {
       unsubscribe();
       stop();

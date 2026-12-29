@@ -13,6 +13,8 @@ npx firebase-tools login
 npx firebase-tools deploy --only firestore:rules --project unquit-d8894
 ```
 
+The upgrade requires no new Firebase project. The updated file also gates `users/{uid}/private/journey` to its owner. Publish it before enabling private backup. No new indexes are needed. If the CLI returns 403, sign in with an authorized project owner or have that owner publish this exact file from the Rules tab. Client Firebase settings do not grant deployment privileges.
+
 The rules gate membership and immutable reward events. Test them locally with the Firestore emulator on 127.0.0.1 port 39461 using project `demo-unquit` and the included rules. In another terminal run `node rules-test.cjs`.
 
 ## 2. Configure Vercel
@@ -27,6 +29,7 @@ Use Hobby only for a personal, noncommercial demonstration under the [Hobby term
 
 - In a signed-out private window, open the production URL without a Vercel access prompt. Onboard and refresh `/world`. Confirm the phone-width shell, PWA manifest, service worker and offline reload after the first online visit.
 - In Authentication → Settings → Authorized domains, add the exact production hostname if required by the project's auth settings. Check any Firebase web key referrer restrictions. Anonymous sign-in needs no redirect login screen.
+- Open Companion, send a synthetic workout, confirm it and reload. Verify the Diary, Time Machine and Memory. With the new rules published, opt in to backup only in an isolated test profile. Confirm the status changes after editing offline and reconnecting. Confirm removal before clearing browser data. Private snapshots are bounded to 200,000 characters, overwrite only the owner’s copy and never hydrate an old state over a local edit.
 - Choose a check-in outside demo mode. Verify POST `/api/coach` returns HTTP 200 and an approved message index and action. Check the Groq label. A local fallback alone does not establish connectivity.
 - For local production checks, start `npx vite preview --host 127.0.0.1 --port 4183`. Set APP_URL to the base URL with trailing slash, LIVE_COACH=1 and OFFLINE=1 in the test shell, then run `npm run browser`. These flags exercise a real Groq request and the cached app.
 - With APP_URL set to an authorized test deployment, run `node squad-test.cjs`. This creates two anonymous users and test events in the configured database. Check invite joining, reactions, one daily reward after two workouts, refresh and leaving. Shared events remain after leaving.

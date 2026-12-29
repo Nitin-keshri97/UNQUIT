@@ -2,6 +2,7 @@
 
 **Deadline** — 30 December 2026, 11:59 PM IST
 
+- [ ] Publish the updated owner-only Firestore rules in `unquit-d8894`. Verify live Companion extraction, labeled offline guidance and the demo comparison.
 - [ ] Public app URL — pending verification. Test onboarding, direct routes and check-in while signed out of Vercel.
 - [ ] Confirm signed-out access to [the public GitHub repository](https://github.com/Nitin-keshri97/UNQUIT).
 - [ ] Attach `UNQUIT-source.zip` or include its Drive viewer link.

@@ -1,5 +1,15 @@
 # UNQUIT
 
+**Fitness apps are designed for the days you feel motivated. UNQUIT is designed for the days you don’t.**
+
+### UNQUIT Companion
+
+Every workout remembered. Every struggle understood. Every comeback celebrated.
+
+From Today, open Companion and try “Bench press 30 kg, cycling for 15 minutes”. Check the extracted names and units, fill in missing sets and reps if known, then confirm. English, Hindi and Hinglish are supported with variable coverage. Browser dictation is optional. Use Diary to correct or delete an entry. Removing a rewarded guided session subtracts its local XP and keeps that day’s reward claimed. Shared contributions remain. Ask about a barrier or open Fitness Time Machine to see comparable daily records. Diary entries contribute to activity without granting mission XP.
+
+For a quick tour, choose **Explore demo** and open Companion. The sample history includes a fictional 20 kg bench press for three sets of ten. Use the example workout, confirm, then discuss visible progress. The demo can call the real Groq service for submitted Companion messages, while its fictional squad and profile stay separate from real activity.
+
 **See your progress before you see your transformation.**
 
 UNQUIT is a mobile-first fitness app for beginners who may lose motivation before physical changes are visible. It shows what a person has actually logged, from an extra repetition to a return after time away. Visible changes vary between individuals.
@@ -20,6 +30,8 @@ React, TypeScript, React Router and Vite power the interface. Tailwind CSS, Manr
 
 | Boundary | Responsibility |
 | --- | --- |
+| `src/CompanionView.tsx`, `src/DiaryForm.tsx`, `src/Voice.tsx` | Conversation, explicit confirmation, memory controls and browser dictation |
+| `src/companion.ts`, `src/diary.ts`, `src/orchestrate.ts` | Comparisons, retrieval, typed proposals, parsing and action validation |
 | `src/core.ts` | Catalog, mission selection, local dates, records, rewards and world stages |
 | `src/main.tsx`, `Workout.tsx`, `Progress.tsx` | UI, local storage, timed sets and achievement export |
 | `src/cloud.ts`, `social.ts`, `firestore.rules` | Firebase anonymous sign-in, Firestore listeners, membership and atomic reward events |
@@ -55,13 +67,15 @@ npm run build
 npm run browser
 ```
 
-The browser suite needs Chrome and a running development server. [Deployment instructions](DEPLOY.md) cover the production preview, live two-session checks and emulator tests.
+Run `node companion-test.cjs` against a local Vite server at http://127.0.0.1:5193/ or set APP_URL to the running app. It uses fictional data, can call Groq, and writes screenshots to the ignored QA folder. The browser suite needs Chrome and a running development server. [Deployment instructions](DEPLOY.md) cover the production preview, live two-session checks and emulator tests.
 
 ## Privacy and limits
 
 The browser keeps preferences, private activity logs and personal records. Clearing site data can lose the history and anonymous identity. Squad members see names, preset reactions and contribution dates. Keep invitations private. XP represents participation. Completion and reps are self-reported, and local device time and one identity per person cannot be proven.
 
-The coach sends a selected concern, preferences and up to seven effort ratings to the server. Groq selects from approved messages and actions. The app validates both, rejects extra fields and keeps exercise selection local. Missing credentials, offline use, rate limits and invalid responses trigger labeled local guidance. Symptom check-ins stay local. The app does not provide medical assessment.
+Companion sends submitted text and a compact summary to Groq through the server unless local mode is selected. Summary fields include recent message excerpts, activity, preferences, related feedback and confirmed facts. The browser may process voice remotely. The app stores no raw audio. An optional owner-only Firebase snapshot mirrors private records after the new rules are published. This is a single-device write-through copy with no automatic restore. Anyone sharing the same browser profile can access local data.
+
+The structured quick check-in sends a selected concern, preferences and up to seven effort ratings to the server. Groq selects from approved messages and actions. The app validates both, rejects extra fields and keeps exercise selection local. Missing credentials, offline use, rate limits and invalid responses trigger labeled local guidance. Symptom check-ins stay local. The app does not provide medical assessment.
 
 The PWA caches the shell after an online production visit. Live squads and Groq need connectivity. Anonymous identity and personal history do not automatically transfer across devices.
 

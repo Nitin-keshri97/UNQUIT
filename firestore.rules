@@ -11,6 +11,11 @@ service cloud.firestore {
    allow get: if signed() && id==me();
    allow create: if signed() && id==me() && request.resource.data.keys().hasOnly(['code']) && request.resource.data.code.matches('[A-F0-9]{12}') && id in getAfter(team(request.resource.data.code)).data.members;
    allow delete: if signed() && id==me() && !(id in getAfter(team(resource.data.code)).data.members);
+   match /private/{key}{
+    function mine(){return signed() && id==me() && key=='journey';}
+    allow get,delete: if mine();
+    allow create,update: if mine() && request.resource.data.keys().hasOnly(['owner','version','payload']) && request.resource.data.owner==id && request.resource.data.version==1 && request.resource.data.payload is string && request.resource.data.payload.size()<=200000;
+   }
    match /rewards/{d}{
     allow get: if signed() && id==me();
     allow create: if signed() && id==me() && request.resource.data.keys().hasOnly(['code']) && linked(request.resource.data.code) && existsAfter(/databases/$(database)/documents/squads/$(request.resource.data.code)/events/$(id+'_'+d));

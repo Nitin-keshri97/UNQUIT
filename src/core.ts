@@ -1,3 +1,4 @@
+import { detail, memory, extract } from "./diary.js";
 import { z } from "zod";
 export const goals = [
   "Build basic fitness",
@@ -225,24 +226,48 @@ export function week(date: string) {
   );
 }
 const log = z.object({
-  name: z.string().refine((name) => catalog.some((e) => e.name === name)),
-  seconds: z.number().int().nonnegative().max(86400),
-  reps: z.number().int().positive().max(999).optional(),
+  name: z.string().min(1).max(80),
+  seconds: z.number().int().nonnegative().max(86400).nullable(),
+  reps: z.number().int().positive().max(9999).optional(),
 });
-const session = z.object({
-  id: z.string(),
-  mission: z.string(),
-  date: z.iso.date(),
-  activities: z.array(log).min(1),
-  plannedSets: z.number().int().positive().optional(),
-  effort: z.enum(["Easy", "Medium", "Hard"]),
-  xp: z.union([z.literal(0), z.literal(100)]),
-  returned: z.boolean(),
-});
+const session = z
+  .object({
+    id: z.string(),
+    userId: z.string().optional(),
+    timezone: z.string().optional(),
+    created: z.string().optional(),
+    updated: z.string().optional(),
+    diary: detail.optional(),
+    mission: z.string(),
+    date: z.iso.date(),
+    activities: z.array(log).min(1),
+    plannedSets: z.number().int().positive().optional(),
+    effort: z.enum(["Easy", "Medium", "Hard"]).nullable(),
+    xp: z.union([z.literal(0), z.literal(100)]),
+    returned: z.boolean(),
+  })
+  .refine((s) =>
+    s.diary
+      ? s.xp === 0 &&
+        s.activities.length === s.diary.items.length &&
+        s.activities.every(
+          (a, i) =>
+            a.name === s.diary!.items[i].name &&
+            a.seconds === s.diary!.items[i].duration,
+        )
+      : s.effort !== null &&
+        s.activities.every(
+          (a) => a.seconds !== null && catalog.some((e) => e.name === a.name),
+        ),
+  );
 export type Session = z.infer<typeof session>;
 export type Activity = z.infer<typeof log>;
 export const state = z.object({
   profile: profile.optional(),
+  memory: memory.optional(),
+  owner: z.string().optional(),
+  claimed: z.array(z.iso.date()).optional(),
+  backup: z.string().optional(),
   history: z.array(session),
   rests: z.array(z.iso.date()),
 });
@@ -255,6 +280,12 @@ export function load(raw: string | null): Data {
   data.history = data.history.filter((s) => {
     if (ids.has(s.id)) return false;
     ids.add(s.id);
+    if (s.diary)
+      s.activities = s.diary.items.map((a) => ({
+        name: a.name,
+        reps: a.reps ?? undefined,
+        seconds: a.duration,
+      }));
     if (s.xp) {
       if (
         days.has(s.date) ||
@@ -279,6 +310,8 @@ export function complete(d: Data, s: Omit<Session, "xp" | "returned">): Data {
   const entry = session.parse({
     ...s,
     xp:
+      s.diary ||
+      d.claimed?.includes(s.date) ||
       (s.plannedSets && s.activities.length !== s.plannedSets) ||
       d.history.some((a) => a.date === s.date && a.xp)
         ? 0
@@ -288,6 +321,7 @@ export function complete(d: Data, s: Omit<Session, "xp" | "returned">): Data {
   return {
     ...d,
     history: [...d.history, entry],
+    claimed: entry.xp ? [...(d.claimed ?? []), entry.date] : d.claimed,
     rests: d.rests.filter((x) => x !== s.date),
   };
 }
@@ -311,7 +345,8 @@ export function stats(history: Session[]) {
   let seconds = 0;
   for (const s of history)
     for (const a of s.activities) {
-      seconds += a.seconds;
+      seconds += a.seconds ?? 0;
+      if (s.diary) continue;
       const rep = catalog.find((e) => e.name === a.name)?.reps;
       if (rep && !a.reps) continue;
       const value = rep ? a.reps! : a.seconds;
@@ -354,6 +389,7 @@ export const categories = [
   "Cardio",
 ];
 export type Mission = {
+  intervention?: string;
   title: string;
   minutes: number;
   steps: (Exercise & { seconds: number })[];
@@ -455,5 +491,18 @@ export function sample(date: string): Data {
       ],
     });
   });
+  const diary = extract("Bench press 20 kg 3 sets 10 reps");
+  d.history.push({
+    id: "demo-bench",
+    userId: "demo",
+    mission: "Gym diary",
+    date: shift(date, -11),
+    effort: "Medium",
+    xp: 0,
+    returned: false,
+    diary,
+    activities: [{ name: "Bench press", seconds: null, reps: 10 }],
+  });
+  d.history.sort((a, b) => a.date.localeCompare(b.date));
   return d;
 }

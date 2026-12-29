@@ -1,3 +1,4 @@
+import { TimeMachine } from "./TimeMachine";
 import { useState } from "react";
 import {
   Check,
@@ -154,6 +155,7 @@ async function share(h: Session[], demo: boolean) {
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 export function Progress({
+  companion,
   date,
   history,
   page,
@@ -161,6 +163,7 @@ export function Progress({
 }: {
   date: string;
   history: Session[];
+  companion: (name?: string) => void;
   page: number;
   demo: boolean;
 }) {
@@ -182,6 +185,10 @@ export function Progress({
         <>
           <Chart date={date} history={history} />
           <Stats history={history} />
+          <TimeMachine history={history} date={date} challenge={companion} />
+          <button className="secondary" onClick={() => companion()}>
+            Review with Companion
+          </button>
           <article className="flex gap-3">
             <Target className="lime" />
             <div>
@@ -206,8 +213,9 @@ export function Progress({
               {
                 history.filter(
                   (s) =>
-                    s.plannedSets === undefined ||
-                    s.plannedSets === s.activities.length,
+                    !s.diary &&
+                    (s.plannedSets === undefined ||
+                      s.plannedSets === s.activities.length),
                 ).length
               }{" "}
               missions completed overall
@@ -246,12 +254,15 @@ export function Progress({
             .map((s) => (
               <article key={s.id}>
                 <small>
-                  {s.date} • {s.effort} • +{s.xp} XP
+                  {s.date} • {s.effort || "Unrated"} • +{s.xp} XP
                 </small>
                 <h3>{s.mission}</h3>
                 {s.activities.map((a, i) => (
                   <p key={i}>
-                    {a.name} · {a.seconds}s{" "}
+                    {a.name} ·{" "}
+                    {a.seconds === null
+                      ? "Duration unreported"
+                      : a.seconds + "s"}{" "}
                     {a.reps ? "· " + a.reps + " reported reps" : ""}
                   </p>
                 ))}
